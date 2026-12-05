@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobre la utilidad marginal creciente de una amistad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=Newsreader:ital,opsz@0,6..72;1,6..72&family=Inter+Tight:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+
+/* Reproductor musical */
+.music-player {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+
+
+
+.music-player iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 6px;
+}
+
+@media(max-width:560px) {
+    .music-player {
+        bottom: 12px;
+        right: 12px;
+    }
+}
+
+
+
+#musicToggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 30px;
+    background: var(--card);
+    color: var(--ink);
+    font: 600 .85rem 'Inter Tight', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 3px 15px rgba(0,0,0,.08);
+    transition: transform .2s ease;
+}
+
+#musicToggle:hover {
+    transform: translateY(-3px);
+}
+
+#musicIcon {
+    color: var(--emerald);
+    font-size: 1.2rem;
+}
+
+@media(max-width:560px) {
+    .music-player {
+        bottom: 12px;
+        right: 12px;
+    }
+}
+
+
+/* ===== PALETA (editorial: crema, esmeralda, azul marino, dorado) ===== */
+:root{--paper:#f6f0e1;--ink:#14213d;--emerald:#0b6e4f;--gold:#b8923a;--rule:#d9cfb6;--card:#fffaf0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.15rem/1.7 'Newsreader',Georgia,serif}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;line-height:1.15;margin:0 0 .5em}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+section{padding:3.5rem 0;border-top:1px solid var(--rule)}
+.sans{font-family:'Inter Tight',sans-serif;font-size:.85rem;color:#5b6475}
+a:focus-visible,button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* Cabecera con la barra roja-esmeralda tipo The Economist */
+header{padding:0 0 3rem}
+.flag{background:var(--emerald);color:#fff;font:600 .85rem 'Inter Tight',sans-serif;padding:.5rem 0}
+.flag .wrap{display:flex;justify-content:space-between;gap:1rem}
+h1{font-size:clamp(2.2rem,6vw,3.8rem);font-weight:700;margin-top:3rem;letter-spacing:-.01em}
+h1 em{font-weight:400}
+.abstract{border-left:4px solid var(--gold);padding-left:1.1rem;font-style:italic}
+.sigma{cursor:pointer;color:var(--gold);user-select:none}
+
+/* Gráfico */
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:1.25rem}
+.sliders{display:grid;gap:.9rem;margin-bottom:1.25rem}
+.sliders label{display:grid;grid-template-columns:9rem 1fr 2.5rem;gap:.8rem;align-items:center;font:600 .95rem 'Inter Tight',sans-serif}
+input[type=range]{accent-color:var(--emerald);width:100%}
+.readout{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:1rem}
+.readout b{font:700 1.8rem 'Fraunces',serif;color:var(--emerald)}
+
+.canvas-box{height:300px}
+
+/* ===== Experimento Abi & Ale ===== */
+.birthdays{display:flex;justify-content:center;align-items:center;gap:2rem;padding:1.5rem 0}
+.person{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.person-name{font:600 .9rem 'Inter Tight',sans-serif;opacity:.7}
+.person strong{font:700 2rem 'Fraunces',serif;letter-spacing:-1px}
+.person small{font:.75rem 'Inter Tight',sans-serif;opacity:.65}
+.birth-divider{font-size:1.4rem;color:var(--gold)}
+.timeline-heading{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1.2rem;margin:.5rem 0 1.5rem;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);text-align:center}
+.timeline-heading span,.first-message span{font:600 .65rem 'Inter Tight',sans-serif;letter-spacing:1.5px;opacity:.7}
+.timeline-heading strong{font:700 1.5rem 'Fraunces',serif}
+.timeline-heading small{font:.75rem 'Inter Tight',sans-serif;opacity:.65}
+.first-message{margin-top:1.5rem;padding:1rem;border-left:3px solid var(--gold);background:rgba(128,128,128,.07);border-radius:0 10px 10px 0}
+.first-message p{font-family:'Newsreader',Georgia,serif;font-size:1.1rem;font-style:italic;margin:.7rem 0}
+.first-message small{display:block;text-align:right;opacity:.65;font-size:.8rem}
+.model-note{margin:.8rem 0 0;font-size:.75rem;opacity:.7;line-height:1.5}
+.egg{display:none;margin-top:1rem;padding:1rem;border:1px dashed var(--gold);font:600 1rem 'Inter Tight',sans-serif;line-height:1.6}
+.sigma{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border:1px solid var(--gold);border-radius:50%;margin-left:4px;transition:transform .2s ease}
+.sigma:hover{transform:rotate(15deg) scale(1.1)}
+.sigma:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:500px){.birthdays{gap:1.3rem}.person strong{font-size:1.7rem}.experiment .panel{padding:1rem}}
+
+
+/* Teorema */
+.theorem {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    padding: 1.5rem;
+    position: relative;
+    white-space: pre-line;
+}
+.theorem::before{content:"Teorema";position:absolute;top:-.8rem;left:1rem;background:var(--ink);color:#fff;font:600 .8rem 'Inter Tight',sans-serif;padding:.15rem .7rem}
+.proof{margin-top:1rem}
+.qed{float:right;color:var(--gold)}
+
+/* Tarjetas que giran */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}
+.card{perspective:900px;height:11rem;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
+.inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:6px;padding:1.1rem;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--rule)}
+.front{background:var(--ink);color:var(--paper)}
+.front h3{color:var(--gold);font-size:1.3rem}
+.back{background:var(--card);transform:rotateY(180deg);font-size:1rem;line-height:1.5}
+
+/* Fotos */
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem}
+figure{margin:0}
+figure img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--rule);border-radius:4px;display:block}
+figcaption{font-size:.95rem;font-style:italic;margin-top:.4rem}
+
+/* Carta final */
+.letter{background:var(--card);border:1px solid var(--rule);padding:2rem;white-space:pre-line}
+.sign{font:italic 1.5rem 'Fraunces',serif;color:var(--emerald)}
+footer{padding:2.5rem 0;text-align:center}
+#egg{display:none;margin-top:1rem;padding:1rem;border:1px dashed var(--gold);font:600 1rem 'Inter Tight',sans-serif}
+@media(max-width:560px){.sliders label{grid-template-columns:1fr 2.5rem}.sliders label input{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}html{scroll-behavior:auto}}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="flag"><div class="wrap"><span>Recuerdos de un Nuevo Año de Vida :3 </span><span id="fecha"></span></div></div>
+  <div class="wrap">
+    <h1 id="titulo"></h1>
+    <p class="abstract" id="abstract"></p>
+    <p class="sans">Recordatorio: <span id="autor"></span> -- Espero que esta carta dígital te guste Abi, no soy muy bueno haciendo páginas web con html, pero es trabajo honesto :v, 
+      quiero decirte que aprecio y agradezco mucho tu amistad, aunque sea a distancia, siento tu apoyo y tus buenos deseos. </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="experiment">
+    <h2>1. Una coincidencia de amistad curiosa: Abi &amp; Ale</h2>
+    <p>
+      Creo que ambos nos parece muy curioso el hecho de que nos hayamos conocido
+      de forma bastante aleatoria en un trabajo escolar en línea, una noche de abril del 2022,
+      para mi no parece pasar mucho tiempo, pero es increible cuantas cosas han cambiado desde entonces,
+      tú comenzaste a trabajar, y yo apenas estaba a un cuarto de mi carrera, ahora siento
+      que el tiempo ha volado, lo que aparece aqui es una gráfica, donde trate de poner desde la fecha de nuestros nacimientos hasta
+      un punto de inflexión donde coincidimos, posteriormente cada linea se torna a su propia trayectoria,(ya sabes, nunca esta de más
+      un dashboard, serie de tiempo o un KPI :v jajajaja).
+
+      PD: No olvides presionar el simbolo Sigma mínimo 5 veces :3
+      <span class="sigma" id="sigma" tabindex="0" role="button"
+        aria-label="Descubrir el significado de la sumatoria"
+        title="Haz clic para descubrir">Σ</span>
+    </p>
+
+    <div class="panel">
+      <div class="birthdays">
+        <div class="person">
+          <span class="person-name">Abi</span>
+          <strong>1998</strong>
+          <small>05 de diciembre</small>
+        </div>
+        <div class="birth-divider">✦</div>
+        <div class="person">
+          <span class="person-name">Ale</span>
+          <strong>2000</strong>
+          <small>09 de noviembre</small>
+        </div>
+      </div>
+
+      <div class="timeline-heading">
+        <span>PUNTO DE ORIGEN</span>
+        <strong>01 · 04 · 2022</strong>
+        <small> El día que te envie por primera vez un mensaje· </small>
+      </div>
+
+      <div class="sliders" id="sliders"></div>
+      <div class="canvas-box">
+        <canvas id="chart" aria-label="Línea temporal ilustrativa desde el primer contacto"></canvas>
+      </div>
+
+      <div class="readout">
+        <div><b id="uNos">0</b><div class="sans">Índice de Felicidad</div></div>
+        <div><b id="uStd" style="color:var(--gold)">0</b><div class="sans">Variación del modelo</div></div>
+        <div><b id="uRiesgo" style="color:var(--ink)">0%</b><div class="sans">Datos por descubrir</div></div>
+      </div>
+
+      <div class="first-message">
+        <span>PRIMER MENSAJE DOCUMENTADO</span>
+        <p>«Equipo 10 Itzel Abigail?»</p>
+        <small>— Ale · 01/04/2022</small>
+      </div>
+
+      <p class="sans model-note">
+        Los Modelos matemáticos son bastante tediosos, y más cuando uno
+        ya quiere descansar los ojos después de pasar tanto tiempo viendo una pantalla.
+      </p>
+    </div>
+    <div id="egg" class="egg"></div>
+  </section>
+
+  <section>
+    <h2>2. Resultado principal</h2>
+    <div class="theorem" id="teorema"></div>
+    <p class="proof" id="prueba"></p>
+  </section>
+
+  <section>
+    <h2>3. Datos históricos (ya sabes como el yahoo finance :v)</h2>
+    <p class="sans">Toca una tarjeta para wacharlo.</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section>
+    <h2>4. Conclusiones</h2>
+    <div class="letter" id="carta"></div>
+  </section>
+</main>
+
+<footer class="sans"><div class="wrap" id="pie"></div></footer>
+
+<script>
+
+
+//  <section>
+//    <h2>4. Evidencia empírica</h2>
+//    <div class="photos" id="photos"></div>
+//  </section>
+
+/* =====================================================================
+   [PERSONALIZAR AQUÍ] — Todo el contenido vive en este objeto.
+   Cambia textos, fotos, fechas y chistes sin tocar el resto del código.
+   ===================================================================== */
+const CONFIG = {
+  nombre: "Abi",                       // [PERSONALIZAR AQUÍ] su nombre
+  tuNombre: "Ale",                  // [PERSONALIZAR AQUÍ] tu nombre
+  fecha: "¡¡¡Feliz Cumpleaños Abiiii!!!",                // [PERSONALIZAR AQUÍ]
+  titulo: "El Cariño para una Amistad a Distancia",
+  abstract: "Hay bajo el sol un momento para todo, y un tiempo para hacer cada cosa. -Eclesiastés 3:11",
+
+  // Controles ilustrativos (no representan mediciones reales)
+  sliders: [
+    { id: "Felicidad",     label: "Felicidad",       v: 6 },
+    { id: "conversaciones", label: "Conversaciones",   v: 5 },
+    { id: "coincidencias",  label: "Paz y Tranquilidad",     v: 7 }
+  ],
+
+
+  teorema: `Quiero compartirte un pedazo de una canción que me gusta mucho Abi, la canción se llama Let Down:
+
+You know, you know where you are with
+You know where you are with
+Floor collapses, floating
+Bouncing back
+And one day, I am gonna grow wings
+A chemical reaction (you'll know where you are)
+Hysterical and useless (you'll know where you are)
+Hysterical and (you'll know where you are)
+Let down, and hanging around
+Crushed like a bug in the ground
+Let down and hanging around`,
+  prueba: "La canción retrata lo dificil que puede tornarse la rutina de un trabajo y de como puede asfixiarte por la ansiedad, pero justo esa parte de la canción retrata como mostrar la libertad, algo que admiro mucho de tí es la energia que tienes para conocer nuevos lugares, nuevos hábitos, deseos y metas Abi :)",
+
+  // Tarjetas: frente (título) y reverso (razón por la que la admiras)
+  tarjetas: [
+    { frente: "Dato 1",  reverso: "Te admiro mucho por lo trabajadora que eres, y la buena persona que transmites ser Abi:3" },
+    { frente: "Dato 2",  reverso: "Jamás olvidaré nuestras primeras conversaciones, y como me divertia tener largas conversaciones contigo. Pienso que eres una persona muy interesante :)" },
+    { frente: "Dato 3",  reverso: "Algo que quisiera decirte es que admiro mucho lo grande que has crecido profesionalmente." },
+  ],
+
+  // Fotos: pon tus archivos en la carpeta /img y cambia la ruta
+  //fotos: [
+  //  { src: "img/foto1.jpg", pie: "Figura 1. [PERSONALIZAR AQUÍ] descripción" },
+  //  { src: "img/foto2.jpg", pie: "Figura 2. [PERSONALIZAR AQUÍ] descripción" },
+  //  { src: "img/foto3.jpg", pie: "Figura 3. [PERSONALIZAR AQUÍ] descripción" }
+  //],
+
+  // Carta final (los saltos de línea se respetan)
+  carta: "En fin... Querida Abi: Quería dedicarte algo diferente al resto de los años, y no solamente desearte un feliz cumpleaños, sino recordarte cuánto admiro la persona que eres...\n\n Desde que comence hablar contigo, me cautivo tu inteligencia, tu determinación y esa manera tan positiva que siempre me transmites con tus mensajes, en verdad espero conocerte en persona. \n\n Yo deseo que tú te encuentres bien, y si me necesitas, quiero que sepas que puedes contar conmigo. \n\nFeliz cumpleaños Abi. Felices 28 años. Con cariño, desde la distancia.",
+
+  // Easter egg: aparece al tocar la Σ cinco veces
+  easter: "Σ(1/2ⁿ) converge a 1: espero que nosotros también podamos conocernos :), lo importante siempre es llegar a lo que importa, vivir y ser feliz. Feliz cumpleaños ✦",
+  pie: "Hecho con cariño Abi, como bien dije al comienzo de la carta, no es mucho pero es trabajo honesto :v"
+};
+
+/* ====================== CÓDIGO (no hace falta tocarlo) ====================== */
+const $ = id => document.getElementById(id);
+document.title = CONFIG.titulo.replace(/<[^>]+>/g, "");
+$("titulo").innerHTML = CONFIG.titulo;
+$("abstract").textContent = CONFIG.abstract;
+$("autor").textContent = CONFIG.tuNombre + " para " + CONFIG.nombre;
+$("fecha").textContent = CONFIG.fecha;
+$("teorema").textContent = CONFIG.teorema;
+$("prueba").innerHTML = CONFIG.prueba + ' <span class="qed">∎</span>';
+$("carta").innerHTML = "<div></div>";
+$("carta").firstChild.textContent = CONFIG.carta;
+$("carta").insertAdjacentHTML("beforeend", `<p class="sign">— ${CONFIG.tuNombre}</p>`);
+$("pie").textContent = CONFIG.pie;
+
+// Sliders
+const vals = {};
+CONFIG.sliders.forEach(s => {
+  vals[s.id] = s.v;
+  const l = document.createElement("label");
+  l.innerHTML = `<span>${s.label}</span><input type="range" min="0" max="10" step="0.5" value="${s.v}"><output>${s.v}</output>`;
+  const inp = l.querySelector("input"), out = l.querySelector("output");
+  inp.addEventListener("input", () => { vals[s.id] = +inp.value; out.textContent = inp.value; update(); });
+  $("sliders").appendChild(l);
+});
+
+/* =====================================================================
+   GRÁFICA: dos líneas de vida que convergen el 01/04/2022
+   - Abi: nace 05/12/1998
+   - Ale: nace 09/11/2000
+   - Punto de origen / primer contacto: 01/04/2022  →  t = 0
+   ===================================================================== */
+
+// --- Fechas clave ---
+const BIRTH_ABI = new Date(1998, 11, 5);   // 5 dic 1998 (mes 0-index)
+const BIRTH_ALE = new Date(2000, 10, 9);  // 9 nov 2000
+const MEET_DATE = new Date(2022, 3, 1);   // 1 abr 2022  → t = 0
+
+// Convierte una fecha a "años respecto a MEET_DATE"
+const yearsFromMeet = date =>
+  (date - MEET_DATE) / (1000 * 60 * 60 * 24 * 365.25);
+
+// t de nacimiento (negativo, en el pasado)
+const T_ABI = yearsFromMeet(BIRTH_ABI);  // ≈ -23.32
+const T_ALE = yearsFromMeet(BIRTH_ALE);  // ≈ -21.39
+
+// --- Parámetros ilustrativos (ajústalos a tu gusto) ---
+const I0        = 50;   // Índice de amistad en t = 0 (el cruce)
+const K_ABI     = 4.2;  // "pendiente" de Abi después del cruce
+const K_ALE     = 3.0;  // "pendiente" de Ale después del cruce
+const CURVE     = 0.12; // suavizado de la curvatura (más alto = más asintótico)
+
+// Modelo de una línea de vida: sube suavemente hacia I0 desde el nacimiento,
+// y tras t = 0 se aleja con la pendiente k.
+const lifeLine = (t, tBirth, k) => {
+  if (t <= 0) {
+    // rama pasada: interpolación suave desde ~0 hasta I0
+    const progress = (t - tBirth) / (0 - tBirth); // 0 al nacer, 1 en t=0
+    // suavizado logístico para que la curva no sea lineal
+    const eased = 1 / (1 + Math.exp(-9 * (progress - 0.5)));
+    return I0 * eased;
+  }
+  // rama futura: se aleja de I0, con curvatura logarítmica para simular asíntota
+  return Math.min(100, I0 + k * Math.log1p(t) + k * 0.6 * t);
+};
+
+// Envoltorios
+const abiLine = t => lifeLine(t, T_ABI, K_ABI);
+const aleLine = t => lifeLine(t, T_ALE, K_ALE);
+
+// --- Construcción del gráfico ---
+const chart = new Chart($("chart"), {
+  type: "line",
+  data: {
+    datasets: [
+      {
+        label: "Abi",
+        data: [],
+        parsing: false,
+        borderColor: "#0b6e4f",          // esmeralda
+        borderWidth: 3,
+        pointRadius: 0,
+        tension: 0.3
+      },
+      {
+        label: "Ale",
+        data: [],
+        parsing: false,
+        borderColor: "#b8923a",          // dorado
+        borderWidth: 3,
+        pointRadius: 0,
+        tension: 0.3
+      },
+      {
+        label: "Primer mensaje · 01/04/2022",
+        data: [{ x: 0, y: I0 }],
+        parsing: false,
+        showLine: false,
+        backgroundColor: "#14213d",
+        borderColor: "#14213d",
+        pointRadius: 7,
+        pointHoverRadius: 9
+      }
+    ]
+  },
+  options: {
+    maintainAspectRatio: false,
+    responsive: true,
+    animation: { duration: 250 },
+    interaction: { intersect: false, mode: "nearest" },
+    scales: {
+      x: {
+        type: "linear",
+        min: Math.floor(T_ABI) - 1,     // empieza antes del nacimiento de Abi
+        max: 6,
+        title: {
+          display: true,
+          text: "Años respecto al primer contacto (t = 0)"
+        },
+        ticks: {
+          stepSize: 2,
+          callback: value => {
+            const year = MEET_DATE.getFullYear() + value;
+            return year.toString();
+          }
+        },
+        grid: { color: "rgba(20,33,61,.08)" }
+      },
+      y: {
+        min: 0,
+        max: 100,
+        title: { display: true, text: "Índice de Amistad" },
+        grid: { color: "rgba(20,33,61,.08)" }
+      }
+    },
+    plugins: {
+      legend: { labels: { font: { family: "Inter Tight" } } },
+      tooltip: {
+        callbacks: {
+          title: items => {
+            const t = items[0].parsed.x;
+            const year = MEET_DATE.getFullYear() + t;
+            if (Math.abs(t) < 0.01) return "01/04/2022 · Primer Mensaje";
+            return `${t > 0 ? "+" : ""}${t.toFixed(1)} años (${year})`;
+          },
+          label: item => `${item.dataset.label}: ${item.parsed.y.toFixed(1)}`
+        }
+      }
+    }
+  }
+});
+
+// --- Actualización de las curvas ---
+function update() {
+  // Genera ~200 puntos entre el nacimiento de Abi y +6 años
+  const start = Math.floor(T_ABI) - 0.5;
+  const end   = 6;
+  const N     = 200;
+  const step  = (end - start) / (N - 1);
+
+  const abiPts = [];
+  const alePts = [];
+  for (let i = 0; i < N; i++) {
+    const t = start + i * step;
+    // Solo dibuja la línea de cada una a partir de su nacimiento
+    if (t >= T_ABI) abiPts.push({ x: t, y: Number(abiLine(t).toFixed(2)) });
+    if (t >= T_ALE) alePts.push({ x: t, y: Number(aleLine(t).toFixed(2)) });
+  }
+
+  chart.data.datasets[0].data = abiPts;
+  chart.data.datasets[1].data = alePts;
+  chart.data.datasets[2].data = [{ x: 0, y: I0 }];
+  chart.update("none");
+
+  // Readouts (opcional, ya no encajan igual, pero los mantenemos informativos)
+  $("uNos").textContent  = abiLine(0).toFixed(1);  // valor en el cruce
+  $("uStd").textContent  = aleLine(0).toFixed(1);  // idem (debería ser I0)
+  $("uRiesgo").textContent = "100%";               // o cámbialo por otra métrica
+}
+
+update();
+
+
+
+// Tarjetas que giran
+CONFIG.tarjetas.forEach(t => {
+  const b = document.createElement("button");
+  b.className = "card";
+  b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `<div class="inner"><div class="face front"><h3>${t.frente}</h3><span class="sans" style="color:#c9c2ad">Toca para voltear</span></div><div class="face back"></div></div>`;
+  b.querySelector(".back").textContent = t.reverso;
+  b.onclick = () => { const f = b.classList.toggle("flipped"); b.setAttribute("aria-pressed", f); };
+  $("cards").appendChild(b);
+});
+
+// Fotos (solo si existen fotografías configuradas)
+(CONFIG.fotos || []).forEach(f => {
+    const fig = document.createElement("figure");
+    fig.innerHTML = `<img alt=""><figcaption></figcaption>`;
+    fig.querySelector("img").src = f.src;
+    fig.querySelector("img").alt = f.pie;
+    fig.querySelector("figcaption").textContent = f.pie;
+    $("photos").appendChild(fig);
+});
+
+
+// Easter egg: aparece después de cinco pulsaciones en Σ.
+let sigmaClicks = 0;
+const requiredClicks = 5;
+
+const revealEgg = () => {
+    sigmaClicks++;
+
+    if (sigmaClicks >= requiredClicks) {
+        $("egg").innerHTML = `
+            <strong>Σ Mensaje Secreto:</strong>
+            <small>
+                A veces, es estresante lidiar con problemas en este mundo
+                de finanzas y más cuando sientes que estás rodeada de números
+                y más números con tanta volatilidad, pero bien sabes que es satisfactorio cuando
+                llegas a resolver y entender dichos problemas.
+                :v No olvides eso como tu labor de Economista.
+            </small>
+        `;
+
+        $("egg").style.display = "block";
+        $("sigma").removeEventListener("click", revealEgg);
+    }
+};
+
+$("sigma").addEventListener("click", revealEgg);
+
+$("sigma").addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        revealEgg();
+    }
+});
+
+</script>
+
+
+
+<!-- Reproductor musical -->
+<div class="music-player">
+
+    <button id="musicToggle" type="button"
+            aria-label="Reproducir música"
+            aria-pressed="false">
+        <span id="musicIcon">♫</span>
+        <span id="musicText">Reproducir melodía</span>
+    </button>
+
+    <!-- Reproductor de YouTube oculto -->
+    <div id="youtubePlayer"
+         style="position:absolute; width:1px; height:1px; overflow:hidden;">
+    </div>
+
+</div>
+
+
+
+<script>
+
+// ========================================
+// REPRODUCTOR MUSICAL CON YOUTUBE
+// ========================================
+
+let player;
+let playerReady = false;
+
+const musicToggle = document.getElementById("musicToggle");
+const musicIcon = document.getElementById("musicIcon");
+const musicText = document.getElementById("musicText");
+
+// Cargar API de YouTube
+const tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+
+// Inicializar reproductor
+window.onYouTubeIframeAPIReady = function () {
+
+    player = new YT.Player("youtubePlayer", {
+        height: "1",
+        width: "1",
+
+        videoId: "5QNXO5MGBEA",
+
+        playerVars: {
+            playsinline: 1,
+            controls: 0,
+            loop: 1,
+            playlist: "5QNXO5MGBEA"
+        },
+
+        events: {
+            onReady: function () {
+                playerReady = true;
+            },
+
+            onStateChange: function (event) {
+
+                if (event.data === YT.PlayerState.PLAYING) {
+                    musicIcon.textContent = "♫";
+                    musicText.textContent = "Pausar melodía";
+                    musicToggle.setAttribute("aria-pressed", "true");
+                }
+
+                if (
+                    event.data === YT.PlayerState.PAUSED ||
+                    event.data === YT.PlayerState.ENDED
+                ) {
+                    musicIcon.textContent = "♫";
+                    musicText.textContent = "Reproducir melodía";
+                    musicToggle.setAttribute("aria-pressed", "false");
+                }
+            }
+        }
+    });
+};
+
+// Botón reproducir / pausar
+musicToggle.addEventListener("click", function () {
+
+    if (!playerReady) {
+        musicText.textContent = "Cargando canción...";
+        return;
+    }
+
+    const state = player.getPlayerState();
+
+    if (state === YT.PlayerState.PLAYING) {
+        player.pauseVideo();
+    } else {
+        player.playVideo();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
